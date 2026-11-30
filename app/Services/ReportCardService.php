@@ -82,15 +82,14 @@ class ReportCardService
         $dailyScoreTotal = 0;
         $examScoreTotal = 0;
 
-        $sortedAssignments = $teachingAssignments->sortBy(function ($ta) {
-            return sprintf('%03d-%06d', $ta->subject?->sort_order ?? 999, $ta->id);
-        })->values();
+        $selectedAssignments = $this->selectAssignmentsForStudent($teachingAssignments, $grades, $dailyScores, $journalExamScores);
 
-        foreach ($sortedAssignments as $ta) {
-            $grade = $grades->get($ta->id);
-            $daily = $dailyScores->get($ta->id);
-            $exam = $grade?->score ?? $journalExamScores->get($ta->id);
-            $final = $exam ?? $daily;
+        foreach ($selectedAssignments as $selected) {
+            $ta = $selected['assignment'];
+            $grade = $selected['grade'];
+            $daily = $selected['daily'];
+            $exam = $selected['exam'];
+            $final = $selected['final'];
 
             if ($daily !== null) {
                 $dailyScoreTotal += (float) $daily;
@@ -140,7 +139,7 @@ class ReportCardService
             })->first()?->teacher;
         }
 
-        $rank = $this->calculateRank($student, $schoolClass, $academicYear, $semester);
+        $rank = $this->calculateRank($student, $schoolClass, $academicYear, $semester, $teachingAssignments);
 
         $hijriYear = $this->formatYearRange(
             $academicYear->start_date,
@@ -176,7 +175,7 @@ class ReportCardService
             'absentCount' => $attendanceCounts->absent_count ?? 0,
             'attendanceDays' => $attendanceDays,
             'homeroomTeacher' => $homeroomTeacher,
-            'firstTeacher' => $sortedAssignments->first()?->teacher,
+            'firstTeacher' => $selectedAssignments[0]['assignment']->teacher ?? null,
             'principal' => $principal,
             'dailyScoreTotal' => $dailyScoreTotal,
             'examScoreTotal' => $examScoreTotal,
@@ -188,12 +187,16 @@ class ReportCardService
         Student $student,
         $schoolClass,
         $academicYear,
-        $semester
+        $semester,
+        $teachingAssignments = null
     ): ?int {
-        $assignmentIds = TeachingAssignment::where('school_class_id', $schoolClass->id)
+        $teachingAssignments ??= TeachingAssignment::with('subject')
+            ->where('school_class_id', $schoolClass->id)
             ->where('academic_year_id', $academicYear->id)
             ->where('semester_id', $semester->id)
-            ->pluck('id');
+            ->get();
+
+        $assignmentIds = $teachingAssignments->pluck('id');
 
         if ($assignmentIds->isEmpty()) {
             return null;
@@ -205,23 +208,128 @@ class ReportCardService
             ->where('is_active', true)
             ->pluck('student_id');
 
-        $averages = Grade::whereIn('student_id', $studentIds)
-            ->whereIn('teaching_assignment_id', $assignmentIds)
+        $dailyScores = TeacherJournal::whereIn('teaching_assignment_id', $assignmentIds)
+            ->whereIn('student_id', $studentIds)
+            ->where('journal_type', 'nilai_harian')
             ->where('status', 'submitted')
-            ->whereNotNull('score')
+            ->selectRaw('student_id, teaching_assignment_id, MAX(daily_score) as daily_score')
+            ->groupBy('student_id', 'teaching_assignment_id')
             ->get()
             ->groupBy('student_id')
-            ->map(fn($grades) => (float) $grades->avg('score'))
-            ->sortDesc();
+            ->map(fn ($rows) => $rows->pluck('daily_score', 'teaching_assignment_id'));
 
+        $journalExamScores = TeacherJournal::whereIn('teaching_assignment_id', $assignmentIds)
+            ->whereIn('student_id', $studentIds)
+            ->where('journal_type', 'tamrinan')
+            ->where('status', 'submitted')
+            ->selectRaw('student_id, teaching_assignment_id, MAX(exam_score) as exam_score')
+            ->groupBy('student_id', 'teaching_assignment_id')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn ($rows) => $rows->pluck('exam_score', 'teaching_assignment_id'));
+
+        $gradesByStudent = Grade::whereIn('student_id', $studentIds)
+            ->whereIn('teaching_assignment_id', $assignmentIds)
+            ->where('status', 'submitted')
+            ->get()
+            ->groupBy('student_id')
+            ->map(fn ($rows) => $rows->keyBy('teaching_assignment_id'));
+
+        $averages = collect();
+
+        foreach ($studentIds as $studentId) {
+            $selected = $this->selectAssignmentsForStudent(
+                $teachingAssignments,
+                $gradesByStudent->get($studentId, collect()),
+                $dailyScores->get($studentId, collect()),
+                $journalExamScores->get($studentId, collect())
+            );
+
+            $finalScores = collect($selected)
+                ->pluck('final')
+                ->filter(fn ($score) => $score !== null)
+                ->map(fn ($score) => (float) $score);
+
+            if ($finalScores->isNotEmpty()) {
+                $averages->put($studentId, (float) $finalScores->avg());
+            }
+        }
+
+        $averages = $averages->sortDesc();
         $position = $averages->keys()->search($student->id);
 
         return $position === false ? null : $position + 1;
     }
 
+    private function selectAssignmentsForStudent($teachingAssignments, $grades, $dailyScores, $journalExamScores): array
+    {
+        $sortedAssignments = $teachingAssignments->sortBy(function ($ta) {
+            return sprintf('%03d-%06d', $ta->subject?->sort_order ?? 999, $ta->id);
+        })->values();
+
+        $selected = [];
+
+        foreach ($sortedAssignments->groupBy('subject_id') as $assignments) {
+            $best = null;
+
+            foreach ($assignments as $ta) {
+                $grade = $grades->get($ta->id);
+                $daily = $dailyScores->get($ta->id);
+                $exam = $grade?->score ?? $journalExamScores->get($ta->id);
+                $final = $exam ?? $daily;
+
+                $candidate = [
+                    'assignment' => $ta,
+                    'grade' => $grade,
+                    'daily' => $daily !== null ? (float) $daily : null,
+                    'exam' => $exam !== null ? (float) $exam : null,
+                    'final' => $final !== null ? (float) $final : null,
+                    'has_submitted_data' => $grade !== null || $daily !== null || $exam !== null,
+                    'submitted_at' => $grade?->submitted_at?->getTimestamp() ?? 0,
+                ];
+
+                if ($best === null || $this->isBetterCandidate($candidate, $best)) {
+                    $best = $candidate;
+                }
+            }
+
+            if ($best !== null) {
+                $selected[] = $best;
+            }
+        }
+
+        usort($selected, function ($a, $b) {
+            $aOrder = sprintf('%03d-%06d', $a['assignment']->subject?->sort_order ?? 999, $a['assignment']->id);
+            $bOrder = sprintf('%03d-%06d', $b['assignment']->subject?->sort_order ?? 999, $b['assignment']->id);
+
+            return $aOrder <=> $bOrder;
+        });
+
+        return $selected;
+    }
+
+    private function isBetterCandidate(array $candidate, array $best): bool
+    {
+        if ($candidate['has_submitted_data'] !== $best['has_submitted_data']) {
+            return $candidate['has_submitted_data'];
+        }
+
+        if ($candidate['submitted_at'] !== $best['submitted_at']) {
+            return $candidate['submitted_at'] > $best['submitted_at'];
+        }
+
+        $candidateFinal = $candidate['final'] ?? -1;
+        $bestFinal = $best['final'] ?? -1;
+        if ($candidateFinal !== $bestFinal) {
+            return $candidateFinal > $bestFinal;
+        }
+
+        return $candidate['assignment']->id < $best['assignment']->id;
+    }
+
     private function formatYearRange($startDate, $endDate, string $locale, string $suffix, int $calendar): ?string
     {
-        if (!$startDate || !$endDate) {
+        if (! $startDate || ! $endDate) {
             return null;
         }
 
@@ -238,7 +346,7 @@ class ReportCardService
             $start = $formatter->format($startDate);
             $end = $formatter->format($endDate);
 
-            return $start . ' - ' . $end . ' ' . $suffix;
+            return $start.' - '.$end.' '.$suffix;
         } catch (\Throwable) {
             return null;
         }
