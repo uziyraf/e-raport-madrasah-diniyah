@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot name="header">
-        <h2 class="text-xl font-bold text-teal-950">Input Nilai Mengajar</h2>
+        <h2 class="text-xl font-bold text-teal-950">Input Nilai Ujian</h2>
     </x-slot>
 
     <div class="space-y-5">
@@ -56,7 +56,7 @@
 
                         <a href="{{ route('teacher.grades.edit', $assignment) }}"
                            class="inline-flex w-full items-center justify-center rounded-sm bg-teal-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-900">
-                            Lihat / Input Nilai
+                            Lihat / Input Nilai Ujian
                         </a>
                     </div>
                 @endforeach

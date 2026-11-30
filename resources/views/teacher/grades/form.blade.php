@@ -1,7 +1,7 @@
 <x-app-layout>
     <x-slot name="header">
         <h2 class="text-xl font-bold text-teal-950">
-            {{ isset($assignment) ? 'Edit Nilai' : 'Input Nilai Baru' }}
+            {{ isset($assignment) ? 'Edit Nilai Ujian' : 'Input Nilai Ujian Baru' }}
         </h2>
     </x-slot>
 
@@ -69,7 +69,7 @@
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700 w-8">No</th>
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Nama Santri</th>
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">NIS</th>
-                                <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Nilai</th>
+                                <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Nilai Ujian</th>
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Predikat</th>
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Keterangan</th>
                                 <th class="border-b border-stone-300 bg-white px-4 py-4 text-left text-sm font-medium text-neutral-700">Status</th>
@@ -132,7 +132,7 @@
                     <div class="mt-6 flex items-center gap-3">
                         <button type="submit"
                                 class="inline-flex items-center justify-center rounded-sm bg-teal-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-900">
-                            Simpan Nilai
+                            Simpan Nilai Ujian
                         </button>
                         <a href="{{ route('teacher.grades.index') }}"
                            class="inline-flex items-center justify-center rounded-sm bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600 outline outline-1 outline-neutral-500 transition hover:bg-slate-100">

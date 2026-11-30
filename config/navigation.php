@@ -159,7 +159,7 @@ return [
         'data_santri_kelas' => ['label' => 'Data Santri Kelas', 'route' => 'wali_kelas.students.index', 'icon' => 'bx bxs-user-rectangle', 'active_patterns' => ['wali_kelas.students.*']],
         'jadwal_kelas' => ['label' => 'Jadwal Kelas', 'route' => 'jadwal-pelajaran.index', 'icon' => 'bx bx-time', 'active_patterns' => ['jadwal-pelajaran.*']],
         'absensi_santri' => ['label' => 'Absensi Santri', 'route' => 'homeroom.attendances.index', 'icon' => 'bx bx-list-ul', 'active_patterns' => ['homeroom.attendances.*']],
-        'input_nilai_saya' => ['label' => 'Input Nilai Saya', 'route' => 'teacher.grades.index', 'icon' => 'bx bx-edit', 'active_patterns' => ['teacher.grades.*']],
+        'input_nilai_saya' => ['label' => 'Input Nilai Ujian Saya', 'route' => 'teacher.grades.index', 'icon' => 'bx bx-edit', 'active_patterns' => ['teacher.grades.*']],
 
         'akademik_kelas' => [
             'label' => 'Akademik Kelas',
@@ -210,7 +210,7 @@ return [
             ],
             'children' => [
                 'jurnal_guru' => ['label' => 'Jurnal Guru', 'route' => 'teacher.journals.index', 'icon' => 'bx bx-book-content', 'active_patterns' => ['teacher.journals.*']],
-                'submit_nilai' => ['label' => 'Submit Nilai', 'route' => 'teacher.grades.index', 'icon' => 'bx bx-edit', 'active_patterns' => ['teacher.grades.*']],
+                'submit_nilai' => ['label' => 'Input Nilai Ujian', 'route' => 'teacher.grades.index', 'icon' => 'bx bx-edit', 'active_patterns' => ['teacher.grades.*']],
                 'rekap_nilai' => ['label' => 'Rekap Nilai', 'route' => 'guru_fan.reports.index', 'icon' => 'bx bx-chart', 'active_patterns' => ['guru_fan.reports.*']],
             ],
         ],
