@@ -30,19 +30,7 @@
 
     $dash = fn($v) => ($v === null || $v === '' || $v === '-') ? 'ـ' : $v;
 
-    // Ubah angka latin menjadi angka Arab (١٢٣)
-    $ar = fn($v) => strtr((string) $v, [
-        '0' => '٠',
-        '1' => '١',
-        '2' => '٢',
-        '3' => '٣',
-        '4' => '٤',
-        '5' => '٥',
-        '6' => '٦',
-        '7' => '٧',
-        '8' => '٨',
-        '9' => '٩',
-    ]);
+    $ar = fn($v) => \App\Support\ArabicNumber::format($v);
     // Rapikan format tahun: "2026/2027" -> "٢٠٢٦ - ٢٠٢٧"
     $year = fn($v) => $ar(preg_replace('/\s*[\/\-]\s*/', ' - ', (string) $v));
 
@@ -267,8 +255,8 @@
             <tr class="r-subj">
                 <td class="center">{{ $ar($row['number'] ?? ($i + 1)) }}</td>
                 <td class="subject-name">{{ $dash($row['arabic_name'] ?? null) }}</td>
-                <td class="score">{{ $dash($row['daily_score'] ?? null) }}</td>
-                <td class="score">{{ $dash($row['exam_score'] ?? null) }}</td>
+                <td class="score">{{ $dash($ar($row['daily_score'] ?? null)) }}</td>
+                <td class="score">{{ $dash($ar($row['exam_score'] ?? null)) }}</td>
                 @if ($i === 0)
                     <td class="sign-cell" rowspan="{{ $totalRows }}">
                         <div class="sign-title">{{ $homeroomName }}</div>
@@ -301,17 +289,17 @@
         <tr class="r-sum">
             <td></td>
             <td class="label">مجموع الدرجات</td>
-            <td colspan="2" class="center">{{ $dash($totalScore) }}</td>
+            <td colspan="2" class="center">{{ $dash($ar($totalScore)) }}</td>
         </tr>
         <tr class="r-sum">
             <td></td>
             <td class="label">نتيجة المعدلة</td>
-            <td colspan="2" class="center">{{ $dash($average) }}</td>
+            <td colspan="2" class="center">{{ $dash($ar($average)) }}</td>
         </tr>
         <tr class="r-sum">
             <td></td>
             <td class="label">{{ $rankLabel }}</td>
-            <td colspan="2" class="center">{{ $dash($rank) }}</td>
+            <td colspan="2" class="center">{{ $dash($ar($rank)) }}</td>
         </tr>
 
         {{-- ============ KETIDAKHADIRAN ============ --}}

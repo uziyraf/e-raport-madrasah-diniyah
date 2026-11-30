@@ -6,10 +6,12 @@
     $subjectRows = $reportData['subjectRows'];  
     $totalScore = $reportData['totalScore'];
     $average = $reportData['average'];
+    $rank = $reportData['rank'] ?? '-';
     $attitude = $reportData['attitude'];
     $permissionCount = $reportData['permissionCount'];
     $sickCount = $reportData['sickCount'];
     $absentCount = $reportData['absentCount'];
+    $ar = fn($v) => \App\Support\ArabicNumber::format($v);
 @endphp
 
 <div class="arabic-report" style="direction: rtl; font-family: 'Traditional Arabic', 'Amiri', 'Scheherazade New', serif; font-size: 14px; line-height: 1.6; color: #000; width: 210mm; margin: 0 auto; padding: 15mm 10mm;">
@@ -20,7 +22,7 @@
                 <div style="font-size: 22px; font-weight: bold;">بطاقة التقرير</div>
                 <div style="font-size: 16px; margin-top: 4px;">RAPORT SANTRI</div>
                 <div style="font-size: 12px; margin-top: 2px; color: #333;">
-                    {{ $academicYear->name }} - {{ $semester->name }}
+                    {{ $ar($academicYear->name) }} - {{ $semester->name }}
                 </div>
             </td>
         </tr>
@@ -37,7 +39,7 @@
                     </tr>
                     <tr>
                         <td style="padding: 3px 0; font-weight: bold;">السنة</td>
-                        <td style="padding: 3px 0;">: {{ $academicYear->name }}</td>
+                        <td style="padding: 3px 0;">: {{ $ar($academicYear->name) }}</td>
                     </tr>
                 </table>
             </td>
@@ -77,10 +79,10 @@
         <tbody>
             @forelse ($subjectRows as $row)
                 <tr>
-                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $row['number'] }}</td>
+                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $ar($row['number']) }}</td>
                     <td style="border: 2px solid #000; padding: 6px 10px; text-align: right;">{{ $row['arabic_name'] }}</td>
-                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $row['daily_score'] }}</td>
-                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $row['exam_score'] }}</td>
+                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $ar($row['daily_score']) }}</td>
+                    <td style="border: 2px solid #000; padding: 6px; text-align: center;">{{ $ar($row['exam_score']) }}</td>
                 </tr>
             @empty
                 <tr>
@@ -95,26 +97,26 @@
     <table style="width: 100%; border-collapse: collapse; border: 2px solid #000; border-top: none;">
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold; width: 120px;">مجموع الدرجات</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center; width: 80px;">{{ $totalScore }}</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center; width: 80px;">{{ $ar($totalScore) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold; width: 120px;">المواظبة</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->discipline ?? '-' }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">نتيجة المعدلة</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $average }}</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $ar($average) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الأخلاق</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->akhlak ?? '-' }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الفائز</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">-</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $ar($rank) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">النظافة</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->cleanliness ?? '-' }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الغياب</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">
-                بعذر: {{ $permissionCount }} &nbsp; بمرض: {{ $sickCount }} &nbsp; بغير عذر: {{ $absentCount }}
+                بعذر: {{ $ar($permissionCount) }} &nbsp; بمرض: {{ $ar($sickCount) }} &nbsp; بغير عذر: {{ $ar($absentCount) }}
             </td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">العظة</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->attitude_note ?? '-' }}</td>
