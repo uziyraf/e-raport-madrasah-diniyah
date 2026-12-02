@@ -272,19 +272,19 @@
         <tr class="r-sum">
             <td rowspan="3" class="group">الشخصية</td>
             <td class="label">النظافة</td>
-            <td colspan="2" class="center">{{ $attitude?->cleanliness }}</td>
-            <td rowspan="6" class="note-cell">
-                <div class="bold">العظة :</div>
+            <td colspan="2" class="center">{{ \App\Support\ArabicNumber::formatAttitude($attitude?->cleanliness) }}</td>
+            <td>الملاحظة</td>
+            <td colspan="3" rowspan="3" class="r-remark">
                 <div class="note-text">{{ $attitude?->attitude_note }}</div>
             </td>
         </tr>
         <tr class="r-sum">
-            <td class="label">الأخلاق</td>
-            <td colspan="2" class="center">{{ $attitude?->akhlak }}</td>
+            <td>الأخلاق</td>
+            <td colspan="2" class="center">{{ \App\Support\ArabicNumber::formatAttitude($attitude?->akhlak) }}</td>
         </tr>
         <tr class="r-sum">
-            <td class="label">المواظبة</td>
-            <td colspan="2" class="center">{{ $attitude?->discipline }}</td>
+            <td>المواظبة</td>
+            <td colspan="2" class="center">{{ \App\Support\ArabicNumber::formatAttitude($attitude?->discipline) }}</td>
         </tr>
         <tr class="r-sum">
             <td></td>

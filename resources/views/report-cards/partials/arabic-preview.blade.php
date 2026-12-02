@@ -99,19 +99,19 @@
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold; width: 120px;">مجموع الدرجات</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center; width: 80px;">{{ $ar($totalScore) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold; width: 120px;">المواظبة</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->discipline ?? '-' }}</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ \App\Support\ArabicNumber::formatAttitude($attitude->discipline ?? null) }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">نتيجة المعدلة</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $ar($average) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الأخلاق</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->akhlak ?? '-' }}</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ \App\Support\ArabicNumber::formatAttitude($attitude->akhlak ?? null) }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الفائز</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $ar($rank) }}</td>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">النظافة</td>
-            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ $attitude->cleanliness ?? '-' }}</td>
+            <td style="border: 2px solid #000; padding: 6px 10px; text-align: center;">{{ \App\Support\ArabicNumber::formatAttitude($attitude->cleanliness ?? null) }}</td>
         </tr>
         <tr>
             <td style="border: 2px solid #000; padding: 6px 10px; text-align: right; font-weight: bold;">الغياب</td>

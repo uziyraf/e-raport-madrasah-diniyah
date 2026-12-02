@@ -22,7 +22,17 @@ class ArabicNumberTest extends TestCase
 
     public function test_keeps_non_numeric_text_unchanged(): void
     {
-        $this->assertSame('ـ', ArabicNumber::format('ـ'));
-        $this->assertSame('ممتاز', ArabicNumber::format('ممتاز'));
+        $this->assertSame('A+', ArabicNumber::format('A+'));
+        $this->assertSame('Baik', ArabicNumber::format('Baik'));
+    }
+
+    public function test_formats_attitude_labels_to_arabic_letters(): void
+    {
+        $this->assertSame('أ', ArabicNumber::formatAttitude('Sangat Baik'));
+        $this->assertSame('ب', ArabicNumber::formatAttitude('Baik'));
+        $this->assertSame('ج', ArabicNumber::formatAttitude('Cukup'));
+        $this->assertSame('د', ArabicNumber::formatAttitude('Perlu Bimbingan'));
+        $this->assertSame('-', ArabicNumber::formatAttitude(null));
+        $this->assertSame('Lainnya', ArabicNumber::formatAttitude('Lainnya'));
     }
 }

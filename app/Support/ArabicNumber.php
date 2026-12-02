@@ -30,6 +30,13 @@ class ArabicNumber
         'J' => 'ي',
     ];
 
+    private const ATTITUDES = [
+        'Sangat Baik' => 'أ',
+        'Baik' => 'ب',
+        'Cukup' => 'ج',
+        'Perlu Bimbingan' => 'د',
+    ];
+
     public static function format(mixed $value): string
     {
         if ($value === null || $value === '') {
@@ -60,5 +67,14 @@ class ArabicNumber
         $fallbackName = (string) ($schoolClass->name ?? '-');
 
         return trim(self::format($fallbackLevel.' '.$fallbackName));
+    }
+
+    public static function formatAttitude(?string $value): string
+    {
+        if ($value === null || trim($value) === '' || $value === '-') {
+            return '-';
+        }
+
+        return self::ATTITUDES[trim($value)] ?? $value;
     }
 }
