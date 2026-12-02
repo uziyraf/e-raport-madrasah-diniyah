@@ -35,7 +35,7 @@
                     </tr>
                     <tr>
                         <td style="padding: 3px 0; font-weight: bold;">القسم</td>
-                        <td style="padding: 3px 0;">: {{ $schoolClass->level->name ?? '' }} {{ $schoolClass->name }}</td>
+                        <td style="padding: 3px 0;">: {{ $reportData['classArabicName'] ?? \App\Support\ArabicNumber::formatClass($schoolClass) }}</td>
                     </tr>
                     <tr>
                         <td style="padding: 3px 0; font-weight: bold;">السنة</td>

@@ -19,7 +19,7 @@
     $homeroom = $reportData['homeroomTeacher'] ?? null;
 
     $studentArabicName = $student->arabic_name ?: $student->name;
-    $className = trim(($schoolClass->level->name ?? '') . ' ' . $schoolClass->name);
+    $className = $reportData['classArabicName'] ?? \App\Support\ArabicNumber::formatClass($schoolClass);
     $principalName = $principal?->arabic_name ?: 'Nama Arab tidak ditemukan';
     $homeroomName = $homeroom?->arabic_name ?: 'Nama Arab tidak ditemukan';
 

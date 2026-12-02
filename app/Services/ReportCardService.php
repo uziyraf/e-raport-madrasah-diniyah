@@ -13,6 +13,7 @@ use App\Models\Teacher;
 use App\Models\TeacherJournal;
 use App\Models\TeachingAssignment;
 use App\Models\User;
+use App\Support\ArabicNumber;
 use IntlDateFormatter;
 
 class ReportCardService
@@ -180,6 +181,7 @@ class ReportCardService
             'dailyScoreTotal' => $dailyScoreTotal,
             'examScoreTotal' => $examScoreTotal,
             'subjectCount' => $subjectRows->count(),
+            'classArabicName' => ArabicNumber::formatClass($schoolClass),
         ];
     }
 
