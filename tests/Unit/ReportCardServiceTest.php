@@ -11,6 +11,7 @@ use App\Models\Student;
 use App\Models\StudentClassEnrollment;
 use App\Models\Subject;
 use App\Models\Teacher;
+use App\Models\TeacherJournal;
 use App\Models\TeachingAssignment;
 use App\Models\User;
 use App\Services\ReportCardService;
@@ -67,6 +68,43 @@ class ReportCardServiceTest extends TestCase
         $this->assertCount(1, $report['subjectRows']);
         $this->assertSame('90', $report['subjectRows'][0]['exam_score']);
         $this->assertSame('Guru B', $report['subjectRows'][0]['teacher_name']);
+    }
+
+    public function test_daily_score_uses_average_of_submitted_journals(): void
+    {
+        [$student, $enrollment, $subject] = $this->seedBaseData();
+
+        $teacher = $this->createTeacher('Guru A');
+
+        $assignment = TeachingAssignment::create([
+            'teacher_id' => $teacher->id,
+            'subject_id' => $subject->id,
+            'school_class_id' => $enrollment->school_class_id,
+            'academic_year_id' => $enrollment->academic_year_id,
+            'semester_id' => $enrollment->semester_id,
+        ]);
+
+        foreach ([80, 67] as $score) {
+            TeacherJournal::create([
+                'journal_date' => '2026-01-01',
+                'teacher_id' => $teacher->id,
+                'teaching_assignment_id' => $assignment->id,
+                'school_class_id' => $enrollment->school_class_id,
+                'academic_year_id' => $enrollment->academic_year_id,
+                'semester_id' => $enrollment->semester_id,
+                'journal_type' => 'nilai_harian',
+                'student_id' => $student->id,
+                'daily_score' => $score,
+                'status' => 'submitted',
+                'created_by' => $teacher->user_id,
+            ]);
+        }
+
+        $report = app(ReportCardService::class)->build($student->fresh(), $enrollment->fresh());
+
+        $this->assertCount(1, $report['subjectRows']);
+        $this->assertSame('74', $report['subjectRows'][0]['daily_score']);
+        $this->assertSame('73.50', $report['subjectRows'][0]['final_score']);
     }
 
     public function test_rank_uses_deduplicated_final_scores(): void

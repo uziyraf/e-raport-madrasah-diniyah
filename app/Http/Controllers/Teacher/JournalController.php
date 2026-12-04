@@ -178,7 +178,8 @@ class JournalController extends Controller
             'catatan' => 'Catatan',
         ];
 
-        $journals = TeacherJournal::where('teacher_id', $teacher->id)
+        $journals = TeacherJournal::with('teachingAssignment.subject')
+            ->where('teacher_id', $teacher->id)
             ->where('journal_type', $journalType)
             ->where('student_id', $student->id)
             ->where('school_class_id', $assignment->school_class_id)

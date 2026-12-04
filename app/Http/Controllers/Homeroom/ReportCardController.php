@@ -8,6 +8,7 @@ use App\Models\Student;
 use App\Models\StudentClassEnrollment;
 use App\Services\ReportCardService;
 use Illuminate\Support\Facades\Auth;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class ReportCardController extends Controller
 {
@@ -47,6 +48,27 @@ class ReportCardController extends Controller
 
     public function show(Student $student)
     {
+        $enrollment = $this->resolveEnrollment($student);
+        $reportData = $this->reportCardService->build($student, $enrollment);
+
+        return view('homeroom.report-cards.show', compact('reportData'));
+    }
+
+    public function download(Student $student)
+    {
+        $enrollment = $this->resolveEnrollment($student);
+        $reportData = $this->reportCardService->build($student, $enrollment);
+
+        $filename = 'raport-'.$student->nis.'-'.$enrollment->semester->name.'.pdf';
+        $filename = preg_replace('/[^A-Za-z0-9_\-.]/', '_', $filename);
+
+        return Pdf::view('report-cards.pdf', compact('reportData'))
+            ->format('a4')
+            ->name($filename);
+    }
+
+    private function resolveEnrollment(Student $student): StudentClassEnrollment
+    {
         $teacher = Auth::user()->teacher;
 
         if (! $teacher) {
@@ -75,8 +97,6 @@ class ReportCardController extends Controller
             abort(403, 'Santri tidak berada di kelas wali anda.');
         }
 
-        $reportData = $this->reportCardService->build($student, $enrollment);
-
-        return view('homeroom.report-cards.show', compact('reportData'));
+        return $enrollment;
     }
 }

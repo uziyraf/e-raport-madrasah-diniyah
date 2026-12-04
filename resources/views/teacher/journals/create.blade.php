@@ -32,7 +32,7 @@
         <div class="rounded-lg bg-white p-6 shadow-[0px_1px_2px_0px_rgba(0,0,0,0.05)] outline outline-1 outline-offset-[-1px] outline-stone-300">
             <form action="{{ route('teacher.journals.store') }}" method="POST" class="space-y-6">
                 @csrf
-                @if ($journalType !== 'tamrinan')
+                @if (! in_array($journalType, ['nilai_harian', 'tamrinan'], true))
                     <input type="hidden" name="teaching_assignment_id" value="{{ $assignment->id }}">
                 @endif
                 <input type="hidden" name="student_id" value="{{ $student->id }}">
@@ -129,6 +129,21 @@
                 @if ($journalType === 'nilai_harian')
                     <div>
                         <h3 class="mb-4 text-base font-semibold text-teal-950">Nilai Harian</h3>
+                        <div class="mb-5">
+                            <label for="teaching_assignment_id" class="mb-2 block text-sm font-medium text-neutral-700">Mapel/Fan <span class="text-red-700">*</span></label>
+                            <select name="teaching_assignment_id" id="teaching_assignment_id" required
+                                    class="w-full rounded-sm border border-stone-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-teal-950 focus:ring-2 focus:ring-teal-950/10">
+                                <option value="">-- Pilih Fan/Mapel --</option>
+                                @foreach ($teachingAssignments as $ta)
+                                    <option value="{{ $ta->id }}" {{ old('teaching_assignment_id', $assignment->id) == $ta->id ? 'selected' : '' }}>
+                                        {{ $ta->subject->name }} - {{ $ta->schoolClass->level->name }} {{ $ta->schoolClass->name }}
+                                        ({{ $ta->academicYear->name }} / {{ $ta->semester->name }})
+                                    </option>
+                                @endforeach
+                            </select>
+                            @error('teaching_assignment_id') <p class="mt-1 text-sm text-red-700">{{ $message }}</p> @enderror
+                            <p class="mt-1 text-xs text-neutral-500">Nilai dapat diisi berkali-kali; rapor memakai rata-rata.</p>
+                        </div>
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-3">
                             <div>
                                 <label for="daily_score" class="mb-2 block text-sm font-medium text-neutral-700">Nilai Harian</label>
@@ -156,7 +171,7 @@
                         <div class="grid grid-cols-1 gap-5 md:grid-cols-1">
                             <div>
                                 <label for="teaching_assignment_id" class="mb-2 block text-sm font-medium text-neutral-700">Mapel/Fan <span class="text-red-700">*</span></label>
-                                <select name="teaching_assignment_id" id="teaching_assignment_id"
+                                <select name="teaching_assignment_id" id="teaching_assignment_id" required
                                         class="w-full rounded-sm border border-stone-300 bg-white px-4 py-3 text-sm text-zinc-900 outline-none transition focus:border-teal-950 focus:ring-2 focus:ring-teal-950/10">
                                     <option value="">-- Pilih Fan/Mapel --</option>
                                     @foreach ($teachingAssignments as $ta)

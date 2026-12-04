@@ -10,6 +10,7 @@ use App\Models\Student;
 use App\Models\StudentClassEnrollment;
 use App\Services\ReportCardService;
 use Illuminate\Http\Request;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class ReportCardController extends Controller
 {
@@ -68,6 +69,27 @@ class ReportCardController extends Controller
 
     public function show(Request $request, Student $student)
     {
+        $enrollment = $this->resolveEnrollment($request, $student);
+        $reportData = $this->reportCardService->build($student, $enrollment);
+
+        return view('admin.report-cards.show', compact('reportData'));
+    }
+
+    public function download(Request $request, Student $student)
+    {
+        $enrollment = $this->resolveEnrollment($request, $student);
+        $reportData = $this->reportCardService->build($student, $enrollment);
+
+        $filename = 'raport-'.$student->nis.'-'.$enrollment->semester->name.'.pdf';
+        $filename = preg_replace('/[^A-Za-z0-9_\-.]/', '_', $filename);
+
+        return Pdf::view('report-cards.pdf', compact('reportData'))
+            ->format('a4')
+            ->name($filename);
+    }
+
+    private function resolveEnrollment(Request $request, Student $student): StudentClassEnrollment
+    {
         $selectedAcademicYear = $request->input('academic_year_id');
         $selectedSemester = $request->input('semester_id');
         $selectedClass = $request->input('school_class_id');
@@ -84,8 +106,6 @@ class ReportCardController extends Controller
             abort(404, 'Enrollment santri tidak ditemukan.');
         }
 
-        $reportData = $this->reportCardService->build($student, $enrollment);
-
-        return view('admin.report-cards.show', compact('reportData'));
+        return $enrollment;
     }
 }

@@ -2,10 +2,16 @@
     <x-slot name="header">
         <div class="flex items-center justify-between">
             <h2 class="text-xl font-bold text-teal-950">Preview Raport Arab</h2>
-            <button onclick="window.print()"
-                    class="inline-flex items-center gap-1 rounded-sm bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800 print:hidden">
-                Cetak / Print
-            </button>
+            <div class="flex items-center gap-2 print:hidden">
+                <a href="{{ route('admin.report-cards.download', array_merge(['student' => $reportData['student']], request()->only('academic_year_id', 'semester_id', 'school_class_id'))) }}"
+                   class="inline-flex items-center gap-1 rounded-sm bg-emerald-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-emerald-800">
+                    Download PDF
+                </a>
+                <button onclick="window.print()"
+                        class="inline-flex items-center gap-1 rounded-sm bg-teal-700 px-4 py-2 text-sm font-medium text-white transition hover:bg-teal-800">
+                    Cetak / Print
+                </button>
+            </div>
         </div>
     </x-slot>
 
