@@ -3,6 +3,7 @@
     $navigation = config('navigation.' . $userRole, []);
     $currentRoute = Route::currentRouteName();
 
+    if (!function_exists('menuRouteExists')) {
     function menuRouteExists($route)
     {
         return $route && Route::has($route);
@@ -58,6 +59,7 @@
             }
         }
         return $count;
+    }
     }
 @endphp
 

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\ImportStudentAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ImportStudentRequest;
 use App\Http\Requests\Admin\StoreStudentRequest;
 use App\Http\Requests\Admin\UpdateStudentRequest;
 use App\Models\AcademicYear;
@@ -10,6 +12,7 @@ use App\Models\SchoolClass;
 use App\Models\Semester;
 use App\Models\Student;
 use App\Models\StudentClassEnrollment;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class StudentController extends Controller
@@ -21,6 +24,74 @@ class StudentController extends Controller
             ->paginate(10);
 
         return view('admin.students.index', compact('students'));
+    }
+
+    public function importForm()
+    {
+        return view('admin.students.import', ['items' => null]);
+    }
+
+    public function importTemplate(ImportStudentAction $action)
+    {
+        $headers = ImportStudentAction::HEADERS;
+        $examples = $action->templateExampleRows();
+
+        return response()->streamDownload(function () use ($headers, $examples) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $headers, ';');
+            foreach ($examples as $row) {
+                fputcsv($handle, $row, ';');
+            }
+            fclose($handle);
+        }, 'template-import-santri.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function importPreview(ImportStudentRequest $request, ImportStudentAction $action)
+    {
+        $path = $request->file('import_file')->store('student-imports', 'local');
+
+        $previous = session('student_import_path');
+        if ($previous && $previous !== $path) {
+            Storage::disk('local')->delete($previous);
+        }
+
+        session(['student_import_path' => $path]);
+
+        $items = $action->parsePath(Storage::disk('local')->path($path));
+
+        return view('admin.students.import', compact('items'));
+    }
+
+    public function importStore(Request $request, ImportStudentAction $action)
+    {
+        $path = session('student_import_path');
+
+        if (!$path || !Storage::disk('local')->exists($path)) {
+            return redirect()->route('admin.students.import')
+                ->with('error', 'Sesi import tidak ditemukan. Silakan upload ulang.');
+        }
+
+        $items = $action->parsePath(Storage::disk('local')->path($path));
+        $result = $action->execute($items);
+
+        Storage::disk('local')->delete($path);
+        session()->forget('student_import_path');
+
+        $message = "Import selesai: {$result['inserted']} santri ditambahkan.";
+        if ($result['skipped'] > 0) {
+            $message .= " {$result['skipped']} baris dilewati.";
+        }
+
+        $redirect = redirect()->route('admin.students.index')->with('success', $message);
+
+        if (!empty($result['warnings'])) {
+            $redirect->with('warning_details', $result['warnings']);
+        }
+
+        return $redirect;
     }
 
     public function create()

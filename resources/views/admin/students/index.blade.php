@@ -10,6 +10,23 @@
             </div>
         @endif
 
+        @if (session('error'))
+            <div class="rounded-sm bg-red-200 px-4 py-3 text-sm font-medium text-red-950">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (session('warning_details'))
+            <div class="rounded-sm bg-yellow-200 px-4 py-3 text-sm text-yellow-950">
+                <p class="font-semibold">Beberapa baris dilewati:</p>
+                <ul class="mt-2 list-inside list-disc space-y-1">
+                    @foreach (session('warning_details') as $warning)
+                        <li>{{ $warning }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
+
         <div class="flex items-center justify-between">
             <form method="GET" action="{{ route('admin.students.index') }}" class="flex items-center gap-2">
                 <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama atau NIS..."
@@ -25,10 +42,16 @@
                     </a>
                 @endif
             </form>
-            <a href="{{ route('admin.students.create') }}"
-               class="inline-flex items-center justify-center rounded-sm bg-teal-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-900">
-                + Tambah Santri
-            </a>
+            <div class="flex items-center gap-2">
+                <a href="{{ route('admin.students.import') }}"
+                   class="inline-flex items-center justify-center rounded-sm bg-slate-50 px-4 py-3 text-sm font-medium text-slate-600 outline outline-1 outline-neutral-500 transition hover:bg-slate-100">
+                    Import CSV
+                </a>
+                <a href="{{ route('admin.students.create') }}"
+                   class="inline-flex items-center justify-center rounded-sm bg-teal-950 px-4 py-3 text-sm font-medium text-white transition hover:bg-emerald-900">
+                    + Tambah Santri
+                </a>
+            </div>
         </div>
 
         <div class="overflow-hidden rounded-lg bg-white outline outline-1 outline-offset-[-1px] outline-stone-300">
