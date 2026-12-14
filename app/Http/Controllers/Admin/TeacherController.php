@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Actions\ImportTeacherAction;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\ImportTeacherRequest;
 use App\Http\Requests\Admin\StoreTeacherRequest;
 use App\Http\Requests\Admin\UpdateTeacherRequest;
 use App\Models\Teacher;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
@@ -17,6 +20,74 @@ class TeacherController extends Controller
     {
         $teachers = Teacher::with('user')->orderBy('name')->paginate(10);
         return view('admin.teachers.index', compact('teachers'));
+    }
+
+    public function importForm()
+    {
+        return view('admin.teachers.import', ['items' => null]);
+    }
+
+    public function importTemplate(ImportTeacherAction $action)
+    {
+        $headers = ImportTeacherAction::HEADERS;
+        $examples = $action->templateExampleRows();
+
+        return response()->streamDownload(function () use ($headers, $examples) {
+            $handle = fopen('php://output', 'w');
+            fwrite($handle, "\xEF\xBB\xBF");
+            fputcsv($handle, $headers, ';');
+            foreach ($examples as $row) {
+                fputcsv($handle, $row, ';');
+            }
+            fclose($handle);
+        }, 'template-import-guru.csv', [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    public function importPreview(ImportTeacherRequest $request, ImportTeacherAction $action)
+    {
+        $path = $request->file('import_file')->store('teacher-imports', 'local');
+
+        $previous = session('teacher_import_path');
+        if ($previous && $previous !== $path) {
+            Storage::disk('local')->delete($previous);
+        }
+
+        session(['teacher_import_path' => $path]);
+
+        $items = $action->parsePath(Storage::disk('local')->path($path));
+
+        return view('admin.teachers.import', compact('items'));
+    }
+
+    public function importStore(Request $request, ImportTeacherAction $action)
+    {
+        $path = session('teacher_import_path');
+
+        if (!$path || !Storage::disk('local')->exists($path)) {
+            return redirect()->route('admin.teachers.import')
+                ->with('error', 'Sesi import tidak ditemukan. Silakan upload ulang.');
+        }
+
+        $items = $action->parsePath(Storage::disk('local')->path($path));
+        $result = $action->execute($items);
+
+        Storage::disk('local')->delete($path);
+        session()->forget('teacher_import_path');
+
+        $message = "Import selesai: {$result['inserted']} guru ditambahkan.";
+        if ($result['skipped'] > 0) {
+            $message .= " {$result['skipped']} baris dilewati.";
+        }
+
+        $redirect = redirect()->route('admin.teachers.index')->with('success', $message);
+
+        if (!empty($result['warnings'])) {
+            $redirect->with('warning_details', $result['warnings']);
+        }
+
+        return $redirect;
     }
 
     public function create()

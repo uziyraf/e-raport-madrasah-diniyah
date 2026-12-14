@@ -149,6 +149,10 @@ Route::middleware('auth')->group(function () {
         Route::resource('subjects', SubjectController::class);
         Route::resource('academic-years', AcademicYearController::class);
         Route::resource('semesters', SemesterController::class);
+        Route::get('teachers/import', [TeacherController::class, 'importForm'])->name('teachers.import');
+        Route::get('teachers/import/template', [TeacherController::class, 'importTemplate'])->name('teachers.import-template');
+        Route::post('teachers/import/preview', [TeacherController::class, 'importPreview'])->name('teachers.import-preview');
+        Route::post('teachers/import', [TeacherController::class, 'importStore'])->name('teachers.import-store');
         Route::resource('teachers', TeacherController::class);
         Route::get('students/import', [StudentController::class, 'importForm'])->name('students.import');
         Route::get('students/import/template', [StudentController::class, 'importTemplate'])->name('students.import-template');
